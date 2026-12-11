@@ -33,6 +33,35 @@ public class PricingTests
 
         Assert.Equal(105, result);
     }
+    [Fact]
+    // Can't find why specifically 980.20 causes this, as other numbers I've tried seems to round well. At any rate, prices/money should be of type Decimal.
+    public void Known_Bug_Calculating_PremiumCustomer_Price_Produces_Rounding_Error_With_Decimals()
+    {
+        var customer = new Customer { Type = "Premium" };
+        var result = Pricing.Calc(customer, 980.20);
+        Assert.Equal(1102.7250000000001, result);
+    }
+    [Theory]
+    [InlineData("premium")]
+    [InlineData("vip")]
+    public void Known_Bug_VIP_And_Premium_In_Lowercase_Receive_Fallback_Pricing(string input)
+    {
+        var customer = new Customer() { Type = input };
+        var result = Pricing.Calc(customer, 100);
+        Assert.Equal(125, result);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("randomGibberish")]
+    [InlineData(null)]
+    // Arguably this should possibly be handled better, as now "randomGibberish" could be allowed as a status which it should not be. Types could be enums perhaps.
+    public void Empty_String_Unknown_Or_Null_Customer_Types_Receive_Fallback_Pricing(string? input)
+    {
+        var customer = new Customer() { Type = input };
+        var result = Pricing.Calc(customer, 100);
+        Assert.Equal(125, result);
+    }
 }
 
 public class HelpersTests
