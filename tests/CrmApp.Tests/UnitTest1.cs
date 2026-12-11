@@ -115,6 +115,19 @@ public class CrmServiceTests
 
         Assert.Single(result);
     }
+    [Fact]
+    public void Known_Bug_Name_Searches_Are_Case_Sensitive()
+    {
+        _svc.Add(new Customer() { Name = "KoNsTiGtNaMn", Email = "asd@asd.ds" });
+        var lowercaseSearchResult = _svc.Search("konstigtnamn");
+
+        Assert.Empty(lowercaseSearchResult);
+
+        var exactSearchResult = _svc.Search("KoNsTiGtNaMn");
+
+        Assert.Single(exactSearchResult);
+    }
+
 
     [Fact]
     public void Add_after_delete_gives_the_new_customer_id_3()
@@ -141,6 +154,17 @@ public class CrmServiceTests
     }
 
     [Fact]
+    public void Known_Bug_Customers_Can_Share_Id_After_Delete_And_Add()
+    {
+        _svc.Delete(1);
+        _svc.Add(new Customer { Name = "Test", Email = "test@test.com" });
+
+        var finds = _svc.GetAll().Where(customer=> customer.Id == 2).ToList();
+        Assert.Equal(2, finds.Count);
+    }
+
+
+    [Fact]
     public void Archiving_a_premium_customer_is_not_supported()
     {
         Assert.Throws<NotSupportedException>(() => _svc.Archive(2));
@@ -152,5 +176,16 @@ public class CrmServiceTests
         var total = _svc.GetTotalValue();
 
         Assert.Equal(2230.3, total);
+    }
+    [Fact]
+    public void Known_Bug_Deleting_Customer_Leaves_Orphaned_Notes()
+    {
+        _svc.AddNote(new Note() { CustomerId = 1 });
+        _svc.Delete(1);
+        var customer = _svc.GetById(1);
+        Assert.Null(customer);
+
+        var notes = _svc.GetNotes().Where(note => note.CustomerId == 1).ToList();
+        Assert.Single(notes);
     }
 }
