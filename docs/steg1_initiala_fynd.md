@@ -7,5 +7,5 @@
  * BUG: På tok för många nummer efter decimal-tecknet på t.ex. "1101,7250000000001" där kalkylatorn inte ens kan ta in nummer sekvensen. - troligen p.g.a. fel datatype. Borde vara Decimal för pengar
  * Logik/BUG: Söken verkar vara case sensitive på Förnamn men inte Efternamn?
  * UX: Snitt-uträkningen känns inte helt logisk eller uppenbar vad för snitt som beräknas. Det är också okonsekvent hur många decimaler som skrivs ut.
- * Logik/UX: "Typ" är helt olika varianter, så om man lägger till en VIP användare så räknas den inte in under "Active", men den räknas in som "Lead"...? Varför finns då Lead som en räknare eller typ öht.?
+ * Logik/UX: "Status" är helt olika varianter, så om man lägger till en VIP användare så räknas den inte in under "Active", men den räknas in som "Lead"...? Varför finns då Lead som en räknare eller Status öht.?
  * UX: Det går inte att trycka på "Arkivera" igen för att återställa till föregående status, eller ändra status alls mer än till "Arkvierad" eller att Radera.
