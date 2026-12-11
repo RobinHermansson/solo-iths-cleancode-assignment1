@@ -169,6 +169,28 @@ public class CrmServiceTests
     {
         Assert.Throws<NotSupportedException>(() => _svc.Archive(2));
     }
+    [Fact]
+    public void Known_Code_Smell_Archiving_A_Customer_Sets_Status_To_String_Arkiverad()
+    {
+        _svc.Archive(1);
+        var customer = _svc.GetById(1);
+        Assert.NotNull(customer);
+        Assert.Equal("Arkiverad", customer.Status);
+    }
+
+    [Fact]
+    public void Known_Code_Smell_Archiving_A_CustomerId_That_Does_Not_Exist_Is_Silently_Ignored()
+    {
+        var exception = Record.Exception(() => _svc.Archive(-1));
+        Assert.Null(exception);
+
+
+        var exception2 = Record.Exception(() => _svc.Archive(int.MaxValue));
+        Assert.Null(exception2);
+
+        var archivedCustomers = _svc.GetAll().Where(customer => customer.Status == "Arkiverad");
+        Assert.Empty(archivedCustomers);
+    }
 
     [Fact]
     public void Total_value_is_the_sum_of_all_deals()
