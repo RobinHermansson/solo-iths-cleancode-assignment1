@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @inject Pricing priceCalc;
 @inject ICrmService svc;
+@inject IMailService mailService;
 
 <PageTitle>Kunder</PageTitle>
 
@@ -164,7 +165,7 @@
                             tmp.Status = "Lead";
                             tmp.DealValue = dealValue;
                             svc.Add(tmp);
-                            svc.SendWelcomeMail(tmp);
+                            mailService.SendWelcomeMail(tmp);
                         }
                         catch { }
                         msg = "Sparat!";

@@ -1,5 +1,3 @@
-using CrmApp;
-
 namespace CrmApp.Tests;
 
 public class PricingTests
@@ -7,7 +5,7 @@ public class PricingTests
     private readonly Pricing _pricecalc;
     public PricingTests()
     {
-        _pricecalc = new Pricing(new StandardPriceRule(), new List<IPriceRule>() { new StandardPriceRule(), new VipPriceRule(), new PremiumPriceRule()});
+        _pricecalc = new Pricing(new StandardPriceRule(), new List<IPriceRule>() { new StandardPriceRule(), new VipPriceRule(), new PremiumPriceRule() });
     }
     [Fact]
     public void Standard_customer_pays_price_plus_vat()
@@ -164,7 +162,7 @@ public class CrmServiceTests
         _svc.Delete(1);
         _svc.Add(new Customer { Name = "Test", Email = "test@test.com" });
 
-        var finds = _svc.GetAll().Where(customer=> customer.Id == 2).ToList();
+        var finds = _svc.GetAll().Where(customer => customer.Id == 2).ToList();
         Assert.Equal(2, finds.Count);
     }
 
@@ -215,16 +213,22 @@ public class CrmServiceTests
         var notes = _svc.GetNotes().Where(note => note.CustomerId == 1).ToList();
         Assert.Single(notes);
     }
+}
+[Collection("Console")] //in case any other future tests will test console output, does then not interefere with eachother.
+public class MailServiceTests
+{
+    private readonly MailService _mailService = new();
+
     [Fact]
     public void SendWelcomeMail_Prints_Expected_Text_With_Customer_Values()
     {
-        var customer = new Customer() { Name = "Test", Email = "test@test.com"};
+        var customer = new Customer() { Name = "Test", Email = "test@test.com" };
         var original = Console.Out;
         var writer = new StringWriter();
         Console.SetOut(writer);
         try
         {
-            _svc.SendWelcomeMail(customer);
+            _mailService.SendWelcomeMail(customer);
         }
         finally
         {

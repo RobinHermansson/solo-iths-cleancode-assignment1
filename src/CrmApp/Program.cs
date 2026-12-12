@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddScoped<ICrmService, CrmService>();
+builder.Services.AddScoped<IMailService, MailService>();
 
 builder.Services.AddKeyedScoped<IPriceRule, StandardPriceRule>("defaultRule");
 builder.Services.AddScoped<IPriceRule, StandardPriceRule>(); 
