@@ -31,27 +31,22 @@ public static class Helpers
     }
 }
 
-public static class Pricing
+public class Pricing
 {
-    public static double Calc(Customer c, double price)
+    private readonly IPriceRule _defaultRule;
+    private readonly IEnumerable<IPriceRule> _rules;
+    
+    public Pricing([FromKeyedServices("defaultRule")] IPriceRule defaultRule, IEnumerable<IPriceRule> rules)
     {
-        double result;
-        if (c.Type == "Standard")
-        {
-            result = price * 1.25;
+        _defaultRule = defaultRule;
+        _rules = rules;
+    }
+    public double CalculatePrice(Customer customer, double price)
+    {
+        var foundRule = _rules.FirstOrDefault(r => r.AppliesTo(customer));
+        if (foundRule != null) {
+            return foundRule.Calculate(price);
         }
-        else if (c.Type == "Premium")
-        {
-            result = (price - price * 0.1) * 1.25;
-        }
-        else if (c.Type == "VIP")
-        {
-            result = price * 1.25 - price * 0.2;
-        }
-        else
-        {
-            result = price * 1.25;
-        }
-        return result;
+        return _defaultRule.Calculate(price);
     }
 }

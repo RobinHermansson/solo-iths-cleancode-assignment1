@@ -4,12 +4,17 @@ namespace CrmApp.Tests;
 
 public class PricingTests
 {
+    private readonly Pricing _pricecalc;
+    public PricingTests()
+    {
+        _pricecalc = new Pricing(new StandardPriceRule(), new List<IPriceRule>() { new StandardPriceRule(), new VipPriceRule(), new PremiumPriceRule()});
+    }
     [Fact]
     public void Standard_customer_pays_price_plus_vat()
     {
         var customer = new Customer { Type = "Standard" };
 
-        var result = Pricing.Calc(customer, 100);
+        var result = _pricecalc.CalculatePrice(customer, 100);
 
         Assert.Equal(125, result);
     }
@@ -19,7 +24,7 @@ public class PricingTests
     {
         var customer = new Customer { Type = "Premium" };
 
-        var result = Pricing.Calc(customer, 100);
+        var result = _pricecalc.CalculatePrice(customer, 100);
 
         Assert.Equal(112.5, result);
     }
@@ -29,7 +34,7 @@ public class PricingTests
     {
         var customer = new Customer { Type = "VIP" };
 
-        var result = Pricing.Calc(customer, 100);
+        var result = _pricecalc.CalculatePrice(customer, 100);
 
         Assert.Equal(105, result);
     }
@@ -38,7 +43,7 @@ public class PricingTests
     public void Known_Bug_Calculating_PremiumCustomer_Price_Produces_Rounding_Error_With_Decimals()
     {
         var customer = new Customer { Type = "Premium" };
-        var result = Pricing.Calc(customer, 980.20);
+        var result = _pricecalc.CalculatePrice(customer, 980.20);
         Assert.Equal(1102.7250000000001, result);
     }
     [Theory]
@@ -47,7 +52,7 @@ public class PricingTests
     public void Known_Bug_VIP_And_Premium_In_Lowercase_Receive_Fallback_Pricing(string input)
     {
         var customer = new Customer() { Type = input };
-        var result = Pricing.Calc(customer, 100);
+        var result = _pricecalc.CalculatePrice(customer, 100);
         Assert.Equal(125, result);
     }
 
@@ -59,7 +64,7 @@ public class PricingTests
     public void Empty_String_Unknown_Or_Null_Customer_Types_Receive_Fallback_Pricing(string? input)
     {
         var customer = new Customer() { Type = input };
-        var result = Pricing.Calc(customer, 100);
+        var result = _pricecalc.CalculatePrice(customer, 100);
         Assert.Equal(125, result);
     }
 }
