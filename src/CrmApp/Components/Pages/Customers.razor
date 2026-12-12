@@ -2,6 +2,7 @@
 @page "/customers"
 @rendermode InteractiveServer
 @inject Pricing priceCalc;
+@inject ICrmService svc;
 
 <PageTitle>Kunder</PageTitle>
 
@@ -64,7 +65,6 @@
 <pre>@stats</pre>
 
 @code {
-    private ICrmService svc = new CrmService();
     private List<Customer> all = new();
     private List<Customer> pageItems = new();
     private string search = "";

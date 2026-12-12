@@ -6,6 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddScoped<ICrmService, CrmService>();
 
 builder.Services.AddKeyedScoped<IPriceRule, StandardPriceRule>("defaultRule");
 builder.Services.AddScoped<IPriceRule, StandardPriceRule>(); 
