@@ -5,7 +5,6 @@ public interface ICrmService
     List<Customer> GetAll();
     Customer? GetById(int id);
     void Add(Customer c);
-    void Update(Customer c);
     void Delete(int id);
     void Archive(int id);
     List<Customer> Search(string q);
@@ -14,7 +13,6 @@ public interface ICrmService
     void DeleteNote(int id);
     double GetTotalValue();
     string Stats();
-    string ExportCsv();
 }
 
 public class CrmService : ICrmService
@@ -29,20 +27,6 @@ public class CrmService : ICrmService
             throw new InvalidOperationException("E-post finns redan");
         c.Id = Store.Customers.Count + 1;
         Store.Customers.Add(c);
-    }
-
-    public void Update(Customer c)
-    {
-        var old = GetById(c.Id);
-        if (old == null) return;
-        if (c.Email.Contains("@") == false)
-            throw new InvalidOperationException("Ogiltig e-post");
-        if (c.Name == "")
-            throw new InvalidOperationException("Namn saknas");
-        old.Name = c.Name;
-        old.Email = c.Email;
-        old.Company = c.Company;
-        old.DealValue = c.DealValue;
     }
 
     public void Delete(int id)
@@ -93,13 +77,5 @@ public class CrmService : ICrmService
         if (d > 0) r += "Lost: " + d + " st, snitt " + sd / d + "\n";
         Console.WriteLine(r);
         return r;
-    }
-
-    public string ExportCsv()
-    {
-        var s = "id;namn;epost\n";
-        foreach (var c in Store.Customers)
-            s += c.Id + ";" + c.Name + ";" + c.Email + "\n";
-        return s;
     }
 }
