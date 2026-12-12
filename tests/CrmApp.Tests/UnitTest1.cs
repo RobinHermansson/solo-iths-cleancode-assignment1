@@ -88,7 +88,7 @@ public class HelpersTests
     }
 }
 
-[Collection("Store")]
+[Collection("Console")]
 public class CrmServiceTests
 {
     private readonly CrmService _svc = new();
