@@ -215,4 +215,21 @@ public class CrmServiceTests
         var notes = _svc.GetNotes().Where(note => note.CustomerId == 1).ToList();
         Assert.Single(notes);
     }
+    [Fact]
+    public void SendWelcomeMail_Prints_Expected_Text_With_Customer_Values()
+    {
+        var customer = new Customer() { Name = "Test", Email = "test@test.com"};
+        var original = Console.Out;
+        var writer = new StringWriter();
+        Console.SetOut(writer);
+        try
+        {
+            _svc.SendWelcomeMail(customer);
+        }
+        finally
+        {
+            Console.SetOut(original);
+        }
+        Assert.Equal($"Skickar mejl till {customer.Email}: Välkommen {customer.Name}" + Environment.NewLine, writer.ToString());
+    }
 }
