@@ -224,7 +224,7 @@ public class CrmServiceTests
     [Fact]
     public void Stats_Can_Handle_Zero_Customers_And_Returns_Empty_String()
     {
-        Store.Customers = new() ;
+        Store.Customers = new();
         var stats = _svc.Stats();
         Assert.Equal("", stats);
     }
@@ -249,7 +249,7 @@ public class CrmServiceTests
     }
     [Fact]
     public void Known_Bug_GetTotalValue_Includes_Archived_Customers_DealValue()
-    { 
+    {
         Store.Customers = new() {
             new Customer() {Id = 1, Email = "test1", DealValue = 1} ,
             new Customer() {Id = 2, Email = "test2", DealValue = 2} ,
@@ -284,5 +284,22 @@ public class MailServiceTests
             Console.SetOut(original);
         }
         Assert.Equal($"Skickar mejl till {customer.Email}: Välkommen {customer.Name}" + Environment.NewLine, writer.ToString());
+    }
+}
+public class DealStatisticsTests
+{
+    private readonly DealStatistics _dealStatistics = new();
+
+    [Fact]
+    public void GetTotalValue_Returns_Total_Sum_Of_All_Deal_Values()
+    {
+        List<Customer> fromOutside = new() {
+            new Customer() {Status = "Lead", DealValue=100},
+            new Customer() {Status = "Active", DealValue=200},
+            new Customer() {Status = "Lost", DealValue=300},
+        };
+
+        var result = _dealStatistics.GetTotalValue(fromOutside);
+        Assert.Equal(600, result);
     }
 }
