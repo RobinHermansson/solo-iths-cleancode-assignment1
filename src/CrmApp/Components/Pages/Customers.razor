@@ -4,6 +4,7 @@
 @inject Pricing priceCalc;
 @inject ICrmService svc;
 @inject IMailService mailService;
+@inject DealStatistics statistics;
 
 <PageTitle>Kunder</PageTitle>
 
@@ -85,7 +86,7 @@
     private void Load()
     {
         all = svc.GetAll();
-        total = svc.GetTotalValue();
+        total = statistics.GetTotalValue(all);
         stats = svc.Stats();
         Paginate();
     }

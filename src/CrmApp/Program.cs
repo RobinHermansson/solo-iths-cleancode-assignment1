@@ -9,6 +9,8 @@ builder.Services.AddRazorComponents()
 builder.Services.AddScoped<ICrmService, CrmService>();
 builder.Services.AddScoped<IMailService, MailService>();
 
+builder.Services.AddScoped<DealStatistics>();
+
 builder.Services.AddKeyedScoped<IPriceRule, StandardPriceRule>("defaultRule");
 builder.Services.AddScoped<IPriceRule, StandardPriceRule>(); 
 builder.Services.AddScoped<IPriceRule, PremiumPriceRule>();
