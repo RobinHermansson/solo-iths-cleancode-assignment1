@@ -266,6 +266,7 @@ public class MailServiceTests
         Assert.Equal($"Skickar mejl till {customer.Email}: Välkommen {customer.Name}" + Environment.NewLine, writer.ToString());
     }
 }
+[Collection("Console")]
 public class DealStatisticsTests
 {
     private readonly DealStatistics _dealStatistics = new();
@@ -292,5 +293,12 @@ public class DealStatisticsTests
         };
         var sum = _dealStatistics.GetTotalValue(customers);
         Assert.Equal(6, sum); // Should be 3 if the rest are archived.
+    }
+    [Fact]
+    public void GetDealSummary_Excludes_Archived_Customers_In_Calculations()
+    {
+        var customers = new List<Customer>() { new Customer() { Status = "Arkiverad"}, new Customer() {Status = "Lead", DealValue=980.20 } };
+        var stats = _dealStatistics.GetDealSummary(customers);
+        Assert.Equal($"Lead: 1 st, snitt {980.20}\n", stats);
     }
 }
