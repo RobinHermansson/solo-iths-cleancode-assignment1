@@ -247,20 +247,7 @@ public class CrmServiceTests
 
         Assert.Equal($"Lead: 3 st, snitt {221.19999999999996}\n", stats);
     }
-    [Fact]
-    public void Known_Bug_GetTotalValue_Includes_Archived_Customers_DealValue()
-    {
-        Store.Customers = new() {
-            new Customer() {Id = 1, Email = "test1", DealValue = 1} ,
-            new Customer() {Id = 2, Email = "test2", DealValue = 2} ,
-            new Customer() {Id = 3, Email = "test3", DealValue = 3}
-        };
 
-        _svc.Archive(1);
-        _svc.Archive(2);
-        var sum = _svc.GetTotalValue();
-        Assert.Equal(6, sum); // Should be 3 if the rest are archived.
-    }
 
 }
 [Collection("Console")] //in case any other future tests will test console output, does then not interefere with eachother.
@@ -301,5 +288,16 @@ public class DealStatisticsTests
 
         var result = _dealStatistics.GetTotalValue(fromOutside);
         Assert.Equal(600, result);
+    }
+    [Fact]
+    public void Known_Bug_GetTotalValue_Includes_Archived_Customers_DealValue()
+    {
+        List<Customer> customers = new() {
+            new Customer() {DealValue = 1, Status="Arkiverad"} ,
+            new Customer() {DealValue = 2, Status="Arkiverad"} ,
+            new Customer() {DealValue = 3, Status="Lead"}
+        };
+        var sum = _dealStatistics.GetTotalValue(customers);
+        Assert.Equal(6, sum); // Should be 3 if the rest are archived.
     }
 }
