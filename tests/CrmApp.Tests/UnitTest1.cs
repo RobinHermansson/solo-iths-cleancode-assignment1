@@ -295,10 +295,43 @@ public class DealStatisticsTests
         Assert.Equal(6, sum); // Should be 3 if the rest are archived.
     }
     [Fact]
+    public void GetDealSummary_Returns_Average_Deal_Values_Per_Customer_Status()
+    {
+        var customers = new List<Customer>();
+        customers.Add(new Customer { Status = "Lead", DealValue = 1250.10 });
+        customers.Add(new Customer { Status = "Lead", DealValue = 980.20 });
+        customers.Add(new Customer { Status = "Active", DealValue = 1250.10 });
+        customers.Add(new Customer { Status = "Lost", DealValue = 1150.20 });
+        var stats = _dealStatistics.GetDealSummary(customers);
+        Assert.Equal($"Active: 1 st, snitt {1250.10}\nLead: 2 st, snitt {1115.15}\nLost: 1 st, snitt {1150.20}\n", stats);
+    }
+    [Fact]
     public void GetDealSummary_Excludes_Archived_Customers_In_Calculations()
     {
-        var customers = new List<Customer>() { new Customer() { Status = "Arkiverad"}, new Customer() {Status = "Lead", DealValue=980.20 } };
+        var customers = new List<Customer>() {
+            new Customer() { Status = "Arkiverad", DealValue=99},
+            new Customer() {Status = "Lead", DealValue=980.20 }
+        };
         var stats = _dealStatistics.GetDealSummary(customers);
         Assert.Equal($"Lead: 1 st, snitt {980.20}\n", stats);
+    }
+    [Fact]
+    public void GetDealSummary_Can_Handle_Zero_Customers_And_Returns_Empty_String()
+    {
+        var customers = new List<Customer>();
+        var stats = _dealStatistics.GetDealSummary(customers);
+        Assert.Equal("", stats);
+    }
+    [Fact]
+    public void Known_Bug_GetDealSummary_And_Other_Uses_Of_Double_Causes_Rounding_Error()
+    {
+         var customers = new List<Customer>() {
+            new Customer() { DealValue = 111.20} ,
+            new Customer() { DealValue = 221.20} ,
+            new Customer() { DealValue = 331.20}
+        };
+        var stats = _dealStatistics.GetDealSummary(customers);
+
+        Assert.Equal($"Lead: 3 st, snitt {221.19999999999996}\n", stats);
     }
 }
