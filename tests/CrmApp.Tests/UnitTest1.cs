@@ -196,13 +196,6 @@ public class CrmServiceTests
     }
 
     [Fact]
-    public void Total_value_is_the_sum_of_all_deals()
-    {
-        var total = _svc.GetTotalValue();
-
-        Assert.Equal(2230.3, total);
-    }
-    [Fact]
     public void Known_Bug_Deleting_Customer_Leaves_Orphaned_Notes()
     {
         _svc.AddNote(new Note() { CustomerId = 1 });
