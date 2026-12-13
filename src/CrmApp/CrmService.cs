@@ -11,7 +11,6 @@ public interface ICrmService
     List<Note> GetNotes();
     void AddNote(Note n);
     void DeleteNote(int id);
-    double GetTotalValue();
     string Stats();
 }
 
@@ -59,7 +58,6 @@ public class CrmService : ICrmService
         Store.Notes.RemoveAll(n => n.Id == id);
     }
 
-    public double GetTotalValue() => Store.Customers.Sum(c => c.DealValue);
 
     public string Stats()
     {
