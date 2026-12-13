@@ -4,7 +4,7 @@ public class DealStatistics
 {
     public double GetTotalValue(IEnumerable<Customer> customers)
     {
-        return 0;
+        return customers.Sum(c => c.DealValue);
     }
 
     public string GetAverageValue()
