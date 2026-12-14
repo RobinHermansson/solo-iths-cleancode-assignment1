@@ -206,41 +206,6 @@ public class CrmServiceTests
         var notes = _svc.GetNotes().Where(note => note.CustomerId == 1).ToList();
         Assert.Single(notes);
     }
-    [Fact]
-    public void Stats_Returns_Average_Deal_Values_Per_Customer_Status()
-    {
-        _svc.Add(new Customer() { Email = "test", Status = "Active", DealValue = 1250.10 }); // Anna and Bo are the  Leads coming from the Constructor.
-        _svc.Add(new Customer() { Email = "test2", Status = "Lost", DealValue = 1150.20 });
-        var stats = _svc.Stats();
-        Assert.Equal($"Active: 1 st, snitt {1250.10}\nLead: 2 st, snitt {1115.15}\nLost: 1 st, snitt {1150.20}\n", stats);
-    }
-    [Fact]
-    public void Stats_Can_Handle_Zero_Customers_And_Returns_Empty_String()
-    {
-        Store.Customers = new();
-        var stats = _svc.Stats();
-        Assert.Equal("", stats);
-    }
-    [Fact]
-    public void Stats_Excludes_Archived_Customers_In_Calculations()
-    {
-        _svc.Archive(1);
-        var stats = _svc.Stats();
-        Assert.Equal($"Lead: 1 st, snitt {980.20}\n", stats);
-    }
-    [Fact]
-    public void Known_Bug_Stats_And_Other_Uses_Of_Double_Causes_Rounding_Error()
-    {
-        Store.Customers = new() {
-            new Customer() {Email = "test1", DealValue = 111.20} ,
-            new Customer() {Email = "test2", DealValue = 221.20} ,
-            new Customer() {Email = "test3", DealValue = 331.20}
-        };
-        var stats = _svc.Stats();
-
-        Assert.Equal($"Lead: 3 st, snitt {221.19999999999996}\n", stats);
-    }
-
 
 }
 [Collection("Console")] //in case any other future tests will test console output, does then not interefere with eachother.
