@@ -87,7 +87,7 @@
     {
         all = svc.GetAll();
         total = statistics.GetTotalValue(all);
-        stats = svc.Stats();
+        stats = statistics.GetDealSummary(all);
         Paginate();
     }
 
@@ -171,7 +171,7 @@
                         catch { }
                         msg = "Sparat!";
                         name = ""; email = ""; company = ""; dealValue = 0;
-                        stats = svc.Stats();
+                        stats = statistics.GetDealSummary(all);
                         Load();
                     }
                     else { msg = "Ogiltig e-post"; }
