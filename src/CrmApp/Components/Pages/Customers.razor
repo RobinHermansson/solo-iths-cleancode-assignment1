@@ -5,6 +5,7 @@
 @inject ICrmService svc;
 @inject IMailService mailService;
 @inject DealStatistics statistics;
+@inject ValidationService validator;
 
 <PageTitle>Kunder</PageTitle>
 
@@ -152,7 +153,7 @@
             {
                 if (email.Contains("@"))
                 {
-                    if (Helpers.IsValidEmail(email))
+                    if (validator.IsEmailValid(email))
                     {
                         try
                         {
