@@ -6,24 +6,22 @@ public class DealStatistics
     {
         return customers.Sum(c => c.DealValue);
     }
+    private double GetAverage(IEnumerable<Customer> customers)
+    {
+        return GetTotalValue(customers) / customers.Count();
+    }
 
     public string GetDealSummary(IEnumerable<Customer> customers)
     {
 
-        int a = 0, b = 0, d = 0;
-        double sa = 0, sb = 0, sd = 0;
-        foreach (var x in customers)
-        {
-            if (x.Status == "Active") { a++; sa += x.DealValue; }
-            else if (x.Status == "Lead") { b++; sb += x.DealValue; }
-            else if (x.Status == "Lost") { d++; sd += x.DealValue; }
-        }
-        string r = "";
-        if (a > 0) r += "Active: " + a + " st, snitt " + sa / a + "\n";
-        if (b > 0) r += "Lead: " + b + " st, snitt " + sb / b + "\n";
-        if (d > 0) r += "Lost: " + d + " st, snitt " + sd / d + "\n";
-        Console.WriteLine(r);
-        return r;
-
+        IEnumerable<Customer> activeCustomers = customers.Where(c => c.Status == "Active");
+        IEnumerable<Customer> leadCustomers = customers.Where(c => c.Status == "Lead");
+        IEnumerable<Customer> lostCustomers = customers.Where(c => c.Status == "Lost");
+        string summary = "";
+        if (activeCustomers.Count() > 0) summary += $"Active: {activeCustomers.Count()} st, snitt {GetAverage(activeCustomers)}\n";
+        if (leadCustomers.Count() > 0) summary += $"Lead: {leadCustomers.Count()} st, snitt {GetAverage(leadCustomers)}\n";
+        if (lostCustomers.Count() > 0) summary += $"Lost: {lostCustomers.Count()} st, snitt {GetAverage(lostCustomers)}\n";
+        Console.WriteLine(summary);
+        return summary;
     }
 }
