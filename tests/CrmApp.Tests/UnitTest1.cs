@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Options;
+
 namespace CrmApp.Tests;
 
 public class PricingTests
@@ -290,7 +292,7 @@ public class DealStatisticsTests
     [Fact]
     public void Known_Bug_GetDealSummary_And_Other_Uses_Of_Double_Causes_Rounding_Error()
     {
-         var customers = new List<Customer>() {
+        var customers = new List<Customer>() {
             new Customer() { DealValue = 111.20} ,
             new Customer() { DealValue = 221.20} ,
             new Customer() { DealValue = 331.20}
@@ -298,5 +300,28 @@ public class DealStatisticsTests
         var stats = _dealStatistics.GetDealSummary(customers);
 
         Assert.Equal($"Lead: 3 st, snitt {221.19999999999996}\n", stats);
+    }
+}
+
+public class ValidationServiceTests
+{
+    private readonly ValidationService _sut = new();
+    [Fact]
+    public void Normal_email_is_valid()
+    {
+        Assert.True(_sut.IsEmailValid("anna@example.test"));
+    }
+
+    [Fact]
+    public void Known_Bug_Email_with_only_at_sign_is_accepted()
+    {
+        Assert.True(_sut.IsEmailValid("@"));
+    }
+
+    [Fact]
+    public void Email_without_domain_is_invalid()
+    {
+        var sut = new ValidationService();
+        Assert.False(_sut.IsEmailValid("anna@"));
     }
 }
