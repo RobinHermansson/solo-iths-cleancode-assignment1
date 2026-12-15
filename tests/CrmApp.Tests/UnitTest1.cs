@@ -300,7 +300,6 @@ public class ValidationServiceTests
     [Fact]
     public void Email_without_domain_is_invalid()
     {
-        var sut = new ValidationService();
         Assert.False(_sut.IsEmailValid("anna@"));
     }
 }
