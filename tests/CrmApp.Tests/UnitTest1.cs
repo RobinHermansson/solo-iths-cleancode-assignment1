@@ -303,3 +303,19 @@ public class ValidationServiceTests
         Assert.False(_sut.IsEmailValid("anna@"));
     }
 }
+
+public class ModelsTests
+{
+    [Fact]
+    public void Standard_Customer_CanBeArchived_Is_True()
+    {
+        var customer = new Customer();
+        Assert.True(customer.CanBeArchived);
+    }
+    [Fact]
+    public void PremiumCustomer_CanBeArchived_Is_False()
+    {
+        var customer = new PremiumCustomer();
+        Assert.False(customer.CanBeArchived);
+    }
+}
