@@ -9,7 +9,12 @@ public class Customer
     public string Type { get; set; } = "Standard";
     public string Status { get; set; } = "Lead";
     public double DealValue { get; set; }
+    /// <summary>
+    ///  Check this before attempting to Archive.
+    /// </summary>
+    public virtual bool CanBeArchived => true;
 
+    /// <exception cref="NotSupportedException">Thrown if attempting to Archive a non-archivable entity.</exception>
     public virtual void Archive()
     {
         Status = "Arkiverad";
@@ -18,6 +23,7 @@ public class Customer
 
 public class PremiumCustomer : Customer
 {
+    public override bool CanBeArchived => false;
     public override void Archive()
     {
         throw new NotSupportedException("Premiumkunder kan inte arkiveras");
