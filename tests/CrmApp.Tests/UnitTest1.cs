@@ -320,10 +320,9 @@ public class ModelsTests
     }
 }
 
-[Collection("Console")] // Only temporary, as otherwise the global collection Store might get interferred with:w
+[Collection("Console")] // Only temporary, as otherwise the global collection Store might get interfered with
 public class NoteRepositoryTests
 {
-
     private readonly NoteRepository _sut = new();
     private readonly CrmService _crmService = new CrmService();
 
@@ -346,5 +345,50 @@ public class NoteRepositoryTests
 
         var notes = _sut.GetAll().Where(note => note.CustomerId == 1).ToList();
         Assert.Single(notes);
+    }
+    [Fact]
+    public void Add_Adds_A_Single_Note()
+    {
+        _sut.Add(new Note());
+        Assert.Single(_sut.GetAll());
+        var notes = _sut.GetAll();
+        Assert.Single(notes.Where(n => n.Id == 1).ToList());
+    }
+    [Fact]
+    public void Delete_Deletes_A_Single_Note()
+    {
+        _sut.Add(new Note());
+        _sut.Add(new Note());
+        Assert.Single(_sut.GetAll().Where(n => n.Id == 1).ToList());
+        Assert.Single(_sut.GetAll().Where(n => n.Id == 2).ToList());
+
+        _sut.Delete(1);
+        Assert.Empty(_sut.GetAll().Where(n => n.Id == 1).ToList());
+        Assert.Single(_sut.GetAll().Where(n => n.Id == 2).ToList());
+    }
+    [Fact]
+    public void Delete_Does_Nothing_When_Given_A_Note_Id_That_Does_Not_Exist()
+    {
+
+        _sut.Add(new Note());
+        var notes = _sut.GetAll();
+        Assert.Single(notes);
+        _sut.Delete(2);
+        var notesAfterDelete = _sut.GetAll();
+        Assert.Single(notesAfterDelete);
+    }
+    [Fact]
+    public void Known_Bug_Add_Can_Add_NonUnique_Id_To_Note()
+    {
+
+        _sut.Add(new Note());
+        _sut.Add(new Note());
+
+        _sut.Delete(1);
+        _sut.Add(new Note());
+
+        var notes = _sut.GetAll();
+
+        Assert.Equal(2, notes.Where(n => n.Id == 2).ToList().Count);
     }
 }
