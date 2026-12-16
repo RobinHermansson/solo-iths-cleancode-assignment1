@@ -319,3 +319,32 @@ public class ModelsTests
         Assert.False(customer.CanBeArchived);
     }
 }
+
+[Collection("Console")] // Only temporary, as otherwise the global collection Store might get interferred with:w
+public class NoteRepositoryTests
+{
+
+    private readonly NoteRepository _sut = new();
+    private readonly CrmService _crmService = new CrmService();
+
+    public NoteRepositoryTests()
+    {
+        // The following is just temporary until CustomerRepository is added.
+        Store.Customers = new List<Customer>
+        {
+            new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", DealValue = 1250.10 },
+        };
+        Store.Notes = new List<Note>();
+    }
+    [Fact]
+    public void Known_Bug_Deleting_Customer_Leaves_Orphaned_Notes()
+    {
+        _sut.Add(new Note() { CustomerId = 1 });
+        _crmService.Delete(1); // placeholder until CustomerRepository is added.
+        var customer = _crmService.GetById(1); // placeholder until CustomerRepository is added.
+        Assert.Null(customer);
+
+        var notes = _sut.GetAll().Where(note => note.CustomerId == 1).ToList();
+        Assert.Single(notes);
+    }
+}
