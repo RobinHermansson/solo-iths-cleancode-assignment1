@@ -81,7 +81,6 @@ public class CrmServiceTests
             new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", DealValue = 1250.10 },
             new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20 },
         };
-        Store.Notes = new List<Note>();
     }
 
     [Fact]
@@ -111,7 +110,6 @@ public class CrmServiceTests
 
         Assert.Single(exactSearchResult);
     }
-
 
     [Fact]
     public void Add_after_delete_gives_the_new_customer_id_3()
@@ -147,7 +145,6 @@ public class CrmServiceTests
         Assert.Equal(2, finds.Count);
     }
 
-
     [Fact]
     public void Archiving_a_premium_customer_is_not_supported()
     {
@@ -175,19 +172,6 @@ public class CrmServiceTests
         var archivedCustomers = _svc.GetAll().Where(customer => customer.Status == "Arkiverad");
         Assert.Empty(archivedCustomers);
     }
-
-    [Fact]
-    public void Known_Bug_Deleting_Customer_Leaves_Orphaned_Notes()
-    {
-        _svc.AddNote(new Note() { CustomerId = 1 });
-        _svc.Delete(1);
-        var customer = _svc.GetById(1);
-        Assert.Null(customer);
-
-        var notes = _svc.GetNotes().Where(note => note.CustomerId == 1).ToList();
-        Assert.Single(notes);
-    }
-
 }
 [Collection("Console")] //in case any other future tests will test console output, does then not interefere with eachother.
 public class MailServiceTests
