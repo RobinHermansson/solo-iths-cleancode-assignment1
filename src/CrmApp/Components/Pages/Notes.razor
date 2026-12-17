@@ -1,6 +1,7 @@
 @page "/notes"
 @rendermode InteractiveServer
 @inject ICrmService svc;
+@inject INoteRepository noteRepo;
 
 <PageTitle>Anteckningar</PageTitle>
 
@@ -41,19 +42,19 @@
 
     protected override void OnInitialized()
     {
-        notes = svc.GetNotes();
+        notes = noteRepo.GetAll();
     }
 
     private void Add()
     {
-        svc.AddNote(new Note { CustomerId = customerId, Text = text, Due = due });
+        noteRepo.Add(new Note { CustomerId = customerId, Text = text, Due = due });
         text = "";
-        notes = svc.GetNotes();
+        notes = noteRepo.GetAll();
     }
 
     private void Remove(int id)
     {
-        svc.DeleteNote(id);
-        notes = svc.GetNotes();
+        noteRepo.Delete(id);
+        notes = noteRepo.GetAll();
     }
 }
