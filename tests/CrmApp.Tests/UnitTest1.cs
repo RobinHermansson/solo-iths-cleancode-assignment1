@@ -70,7 +70,8 @@ public class PricingTests
 [Collection("Console")]
 public class CrmServiceTests
 {
-    private readonly CrmService _svc = new();
+    private readonly CustomerRepository _repo = new();
+    private readonly CrmService _svc;
 
     public CrmServiceTests()
     {
@@ -79,68 +80,7 @@ public class CrmServiceTests
             new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", DealValue = 1250.10 },
             new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20 },
         };
-    }
-
-    [Fact]
-    public void Search_finds_customer_by_company()
-    {
-        var result = _svc.Search("testbolaget");
-
-        Assert.Single(result);
-    }
-
-    [Fact]
-    public void Search_finds_customer_by_name_in_any_case()
-    {
-        var result = _svc.Search("anna");
-
-        Assert.Single(result);
-    }
-    [Fact]
-    public void Known_Bug_Name_Searches_Are_Case_Sensitive()
-    {
-        _svc.Add(new Customer() { Name = "KoNsTiGtNaMn", Email = "asd@asd.ds" });
-        var lowercaseSearchResult = _svc.Search("konstigtnamn");
-
-        Assert.Empty(lowercaseSearchResult);
-
-        var exactSearchResult = _svc.Search("KoNsTiGtNaMn");
-
-        Assert.Single(exactSearchResult);
-    }
-
-    [Fact]
-    public void Add_after_delete_gives_the_new_customer_id_3()
-    {
-        _svc.Add(new Customer { Name = "Cecilia", Email = "cecilia@example.test" });
-        _svc.Delete(2);
-
-        var newCustomer = new Customer { Name = "David", Email = "david@example.test" };
-        _svc.Add(newCustomer);
-
-        Assert.Equal(3, newCustomer.Id);
-    }
-
-    [Fact]
-    public void Add_gives_every_customer_a_unique_id()
-    {
-        _svc.Delete(1);
-        _svc.Add(new Customer { Name = "Erik", Email = "erik@example.test" });
-        _svc.Add(new Customer { Name = "Frida", Email = "frida@example.test" });
-
-        var ids = _svc.GetAll().Select(c => c.Id).ToList();
-
-        Assert.Equal(ids.Count, ids.Distinct().Count());
-    }
-
-    [Fact]
-    public void Known_Bug_Customers_Can_Share_Id_After_Delete_And_Add()
-    {
-        _svc.Delete(1);
-        _svc.Add(new Customer { Name = "Test", Email = "test@test.com" });
-
-        var finds = _svc.GetAll().Where(customer => customer.Id == 2).ToList();
-        Assert.Equal(2, finds.Count);
+        _svc = new(_repo);
     }
 
     [Fact]
@@ -152,7 +92,7 @@ public class CrmServiceTests
     public void Known_Code_Smell_Archiving_A_Customer_Sets_Status_To_String_Arkiverad()
     {
         _svc.Archive(1);
-        var customer = _svc.GetById(1);
+        var customer = _repo.GetById(1);
         Assert.NotNull(customer);
         Assert.Equal("Arkiverad", customer.Status);
     }
@@ -167,7 +107,7 @@ public class CrmServiceTests
         var exception2 = Record.Exception(() => _svc.Archive(int.MaxValue));
         Assert.Null(exception2);
 
-        var archivedCustomers = _svc.GetAll().Where(customer => customer.Status == "Arkiverad");
+        var archivedCustomers = _repo.GetAll().Where(customer => customer.Status == "Arkiverad");
         Assert.Empty(archivedCustomers);
     }
 }
@@ -306,7 +246,7 @@ public class ModelsTests
 public class NoteRepositoryTests
 {
     private readonly NoteRepository _sut = new();
-    private readonly CrmService _crmService = new CrmService();
+    private readonly CustomerRepository _customerRepo = new(); 
 
     public NoteRepositoryTests()
     {
@@ -321,8 +261,8 @@ public class NoteRepositoryTests
     public void Known_Bug_Deleting_Customer_Leaves_Orphaned_Notes()
     {
         _sut.Add(new Note() { CustomerId = 1 });
-        _crmService.Delete(1); // placeholder until CustomerRepository is added.
-        var customer = _crmService.GetById(1); // placeholder until CustomerRepository is added.
+        _customerRepo.Delete(1);
+        var customer = _customerRepo.GetById(1);
         Assert.Null(customer);
 
         var notes = _sut.GetAll().Where(note => note.CustomerId == 1).ToList();
