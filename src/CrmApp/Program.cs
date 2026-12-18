@@ -6,7 +6,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-builder.Services.AddSingleton<INoteRepository, NoteRepository>();
+
+builder.Services.AddSingleton<ICustomerRepository, CustomerRepository>(); // Added as Singleton to keep the "Static" & Global usage like Store does.
+builder.Services.AddSingleton<INoteRepository, NoteRepository>(); // Added as Singleton to keep the "Static" & Global usage like Store does.
 builder.Services.AddScoped<ICrmService, CrmService>();
 builder.Services.AddScoped<IMailService, MailService>();
 
