@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Options;
-
 namespace CrmApp.Tests;
 
 public class PricingTests
@@ -393,8 +391,8 @@ public class CustomerRepositoryTests
     public void Search_finds_customer_by_company()
     {
         var result = _sut.Search("testbolaget");
-
         Assert.Single(result);
+        Assert.Equal("Testbolaget", result[0].Company);
     }
 
     [Fact]
@@ -403,17 +401,15 @@ public class CustomerRepositoryTests
         var result = _sut.Search("anna");
 
         Assert.Single(result);
+        Assert.Equal("Anna Exempel", result[0].Name);
     }
     [Fact]
     public void Known_Bug_Name_Searches_Are_Case_Sensitive()
     {
         _sut.Add(new Customer() { Name = "KoNsTiGtNaMn", Email = "asd@asd.ds" });
         var lowercaseSearchResult = _sut.Search("konstigtnamn");
-
         Assert.Empty(lowercaseSearchResult);
-
         var exactSearchResult = _sut.Search("KoNsTiGtNaMn");
-
         Assert.Single(exactSearchResult);
     }
 
@@ -428,6 +424,51 @@ public class CustomerRepositoryTests
 
         Assert.Equal(3, newCustomer.Id);
     }
+    [Fact]
+    public void Add_Throws_InvalidOperationException_When_Adding_Duplicate_Email()
+    {
+        _sut.Add(new Customer() { Email = "duplicate@duplicate.dup" });
+        Assert.Throws<InvalidOperationException>(() => _sut.Add(new Customer() { Email = "duplicate@duplicate.dup" }));
+    }
+    [Fact]
+    public void Delete_Does_Nothing_When_Given_A_Customer_Id_That_Does_Not_Exist()
+    {
+        var customers = _sut.GetAll();
+        Assert.Equal(2, customers.Count);
+        _sut.Delete(3);
+        var customersAfterDelete = _sut.GetAll();
+        Assert.Equal(2, customersAfterDelete.Count);
+    }
+    [Fact]
+    public void Delete_Deletes_A_Single_Customer()
+    {
+        Assert.Single(_sut.GetAll().Where(c => c.Id == 1).ToList());
+        Assert.Single(_sut.GetAll().Where(c => c.Id == 2).ToList());
+
+        _sut.Delete(1);
+        Assert.Empty(_sut.GetAll().Where(c => c.Id == 1).ToList());
+        Assert.Single(_sut.GetAll().Where(c => c.Id == 2).ToList());
+    }
+    [Fact]
+    public void GetById_Gets_Customer_With_That_Id()
+    {
+        var customer = _sut.GetById(2);
+        Assert.NotNull(customer);
+        Assert.Equal(2, customer.Id); 
+    }
+    [Fact]
+    public void GetById_Returns_Nothing_For_Nonexistent_Id()
+    {
+        var customer = _sut.GetById(3);
+        Assert.Null(customer); 
+    }
+    [Fact]
+    public void GetAll_Retrieves_All_Customers()
+    {
+        var getAllResult = _sut.GetAll();
+
+        Assert.Equal(2, getAllResult.Count);
+    }
 
     [Fact]
     public void Add_gives_every_customer_a_unique_id()
@@ -437,7 +478,6 @@ public class CustomerRepositoryTests
         _sut.Add(new Customer { Name = "Frida", Email = "frida@example.test" });
 
         var ids = _sut.GetAll().Select(c => c.Id).ToList();
-
         Assert.Equal(ids.Count, ids.Distinct().Count());
     }
 
