@@ -376,3 +376,78 @@ public class NoteRepositoryTests
         Assert.Equal(2, notes.Where(n => n.Id == 2).ToList().Count);
     }
 }
+[Collection("Console")] // Only temporary, as otherwise the global collection Store might get interfered with
+public class CustomerRepositoryTests
+{
+    private readonly CustomerRepository _sut = new();
+     public CustomerRepositoryTests()
+    {
+        Store.Customers = new List<Customer>
+        {
+            new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", DealValue = 1250.10 },
+            new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20 },
+        };
+    }
+
+    [Fact]
+    public void Search_finds_customer_by_company()
+    {
+        var result = _sut.Search("testbolaget");
+
+        Assert.Single(result);
+    }
+
+    [Fact]
+    public void Search_finds_customer_by_name_in_any_case()
+    {
+        var result = _sut.Search("anna");
+
+        Assert.Single(result);
+    }
+    [Fact]
+    public void Known_Bug_Name_Searches_Are_Case_Sensitive()
+    {
+        _sut.Add(new Customer() { Name = "KoNsTiGtNaMn", Email = "asd@asd.ds" });
+        var lowercaseSearchResult = _sut.Search("konstigtnamn");
+
+        Assert.Empty(lowercaseSearchResult);
+
+        var exactSearchResult = _sut.Search("KoNsTiGtNaMn");
+
+        Assert.Single(exactSearchResult);
+    }
+
+    [Fact]
+    public void Add_after_delete_gives_the_new_customer_id_3()
+    {
+        _sut.Add(new Customer { Name = "Cecilia", Email = "cecilia@example.test" });
+        _sut.Delete(2);
+
+        var newCustomer = new Customer { Name = "David", Email = "david@example.test" };
+        _sut.Add(newCustomer);
+
+        Assert.Equal(3, newCustomer.Id);
+    }
+
+    [Fact]
+    public void Add_gives_every_customer_a_unique_id()
+    {
+        _sut.Delete(1);
+        _sut.Add(new Customer { Name = "Erik", Email = "erik@example.test" });
+        _sut.Add(new Customer { Name = "Frida", Email = "frida@example.test" });
+
+        var ids = _sut.GetAll().Select(c => c.Id).ToList();
+
+        Assert.Equal(ids.Count, ids.Distinct().Count());
+    }
+
+    [Fact]
+    public void Known_Bug_Customers_Can_Share_Id_After_Delete_And_Add()
+    {
+        _sut.Delete(1);
+        _sut.Add(new Customer { Name = "Test", Email = "test@test.com" });
+
+        var finds = _sut.GetAll().Where(customer => customer.Id == 2).ToList();
+        Assert.Equal(2, finds.Count);
+    }
+}
