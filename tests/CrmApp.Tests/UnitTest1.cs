@@ -5,7 +5,7 @@ public class PricingTests
     private readonly Pricing _pricecalc;
     public PricingTests()
     {
-        _pricecalc = new Pricing(new StandardPriceRule(), new List<IPriceRule>() { new StandardPriceRule(), new VipPriceRule(), new PremiumPriceRule() });
+        _pricecalc = new Pricing(new StandardPriceRule(), new List<IPriceRule>() { new StandardPriceRule(), new VipPriceRule(), new PremiumPriceRule(), new PlusPriceRule() });
     }
     [Fact]
     public void Standard_customer_pays_price_plus_vat()

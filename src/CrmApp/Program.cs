@@ -18,6 +18,7 @@ builder.Services.AddKeyedScoped<IPriceRule, StandardPriceRule>("defaultRule");
 builder.Services.AddScoped<IPriceRule, StandardPriceRule>(); 
 builder.Services.AddScoped<IPriceRule, PremiumPriceRule>();
 builder.Services.AddScoped<IPriceRule, VipPriceRule>();
+builder.Services.AddScoped<IPriceRule, PlusPriceRule>();
 builder.Services.AddScoped<Pricing>();
 builder.Services.AddScoped<ValidationService>();
 
