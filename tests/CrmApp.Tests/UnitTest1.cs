@@ -26,6 +26,15 @@ public class PricingTests
 
         Assert.Equal(112.5, result);
     }
+    [Fact]
+    public void Plus_customer_gets_20_percent_off_before_vat()
+    {
+        var customer = new Customer { Type = "Plus" };
+
+        var result = _pricecalc.CalculatePrice(customer, 100);
+
+        Assert.Equal(100, result);
+    }
 
     [Fact]
     public void Vip_customer_pays_105_for_a_price_of_100()
