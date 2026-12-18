@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @inject Pricing priceCalc;
 @inject ICrmService svc;
+@inject ICustomerRepository customerRepo;
 @inject IMailService mailService;
 @inject DealStatistics statistics;
 @inject ValidationService validator;
@@ -86,7 +87,7 @@
 
     private void Load()
     {
-        all = svc.GetAll();
+        all = customerRepo.GetAll();
         total = statistics.GetTotalValue(all);
         stats = statistics.GetDealSummary(all);
         Paginate();
@@ -99,7 +100,7 @@
 
     private void DoSearch()
     {
-        all = svc.Search(search);
+        all = customerRepo.Search(search);
         page = 0;
         Paginate();
     }
@@ -140,7 +141,7 @@
 
     private void Remove(int id)
     {
-        svc.Delete(id);
+        customerRepo.Delete(id);
         Load();
     }
 
@@ -166,7 +167,7 @@
                             tmp.Type = type;
                             tmp.Status = "Lead";
                             tmp.DealValue = dealValue;
-                            svc.Add(tmp);
+                            customerRepo.Add(tmp);
                             mailService.SendWelcomeMail(tmp);
                         }
                         catch { }

@@ -1,6 +1,6 @@
 @page "/notes"
 @rendermode InteractiveServer
-@inject ICrmService svc;
+@inject ICustomerRepository customerRepo;
 @inject INoteRepository noteRepo;
 
 <PageTitle>Anteckningar</PageTitle>
@@ -12,7 +12,7 @@
     @foreach (var n in notes)
     {
         <tr>
-            <td>@(Store.Customers.FirstOrDefault(c => c.Id == n.CustomerId).Name)</td>
+            <td>@(customerRepo.GetById(n.CustomerId).Name)</td>
             <td>@n.Text</td>
             <td>@n.Due.ToString("yyyy-MM-dd")</td>
             <td>@(n.Due < DateTime.Now && !n.Done ? "FÖRSENAD" : "ok")</td>
@@ -24,7 +24,7 @@
 <h2>Ny anteckning</h2>
 <div>
     <select @bind="customerId">
-        @foreach (var c in svc.GetAll())
+        @foreach (var c in customerRepo.GetAll())
         {
             <option value="@c.Id">@c.Name</option>
         }
