@@ -380,7 +380,7 @@ public class CustomerRepositoryTests
     }
 
     [Fact]
-    public void Add_after_delete_gives_the_new_customer_id_3()
+    public void Add_after_delete_gives_the_new_customer_the_highest_existing_unique_id()
     {
         _sut.Add(new Customer { Name = "Cecilia", Email = "cecilia@example.test" });
         _sut.Delete(2);
@@ -388,7 +388,7 @@ public class CustomerRepositoryTests
         var newCustomer = new Customer { Name = "David", Email = "david@example.test" };
         _sut.Add(newCustomer);
 
-        Assert.Equal(3, newCustomer.Id);
+        Assert.Equal(4, newCustomer.Id);
     }
     [Fact]
     public void Add_Throws_InvalidOperationException_When_Adding_Duplicate_Email()
@@ -445,15 +445,5 @@ public class CustomerRepositoryTests
 
         var ids = _sut.GetAll().Select(c => c.Id).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
-    }
-
-    [Fact]
-    public void Known_Bug_Customers_Can_Share_Id_After_Delete_And_Add()
-    {
-        _sut.Delete(1);
-        _sut.Add(new Customer { Name = "Test", Email = "test@test.com" });
-
-        var finds = _sut.GetAll().Where(customer => customer.Id == 2).ToList();
-        Assert.Equal(2, finds.Count);
     }
 }

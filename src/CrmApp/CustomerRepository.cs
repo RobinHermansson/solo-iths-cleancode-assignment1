@@ -6,7 +6,7 @@ public class CustomerRepository : ICustomerRepository
     {
         if (Store.Customers.Any(x => x.Email == customer.Email))
             throw new InvalidOperationException("E-post finns redan");
-        customer.Id = Store.Customers.Count + 1;
+        customer.Id = Store.Customers.Select(c => c.Id).DefaultIfEmpty(0).Max() + 1;
         Store.Customers.Add(customer);
     }
 
