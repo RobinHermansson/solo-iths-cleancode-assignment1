@@ -366,22 +366,16 @@ public class CustomerRepositoryTests
         Assert.Equal("Testbolaget", result[0].Company);
     }
 
-    [Fact]
-    public void Search_finds_customer_by_name_in_any_case()
+    [Theory]
+    [InlineData("Ett Exempelnamn")]
+    [InlineData("KoNsTiGtNaMn")]
+    public void Search_finds_customer_by_name_in_any_case(string input)
     {
-        var result = _sut.Search("anna");
+        _sut.Add(new Customer() { Name = input });
+        var result = _sut.Search(input.ToUpperInvariant());
 
         Assert.Single(result);
-        Assert.Equal("Anna Exempel", result[0].Name);
-    }
-    [Fact]
-    public void Known_Bug_Name_Searches_Are_Case_Sensitive()
-    {
-        _sut.Add(new Customer() { Name = "KoNsTiGtNaMn", Email = "asd@asd.ds" });
-        var lowercaseSearchResult = _sut.Search("konstigtnamn");
-        Assert.Empty(lowercaseSearchResult);
-        var exactSearchResult = _sut.Search("KoNsTiGtNaMn");
-        Assert.Single(exactSearchResult);
+        Assert.Equal(input, result[0].Name);
     }
 
     [Fact]

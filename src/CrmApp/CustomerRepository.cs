@@ -28,7 +28,7 @@ public class CustomerRepository : ICustomerRepository
     public List<Customer> Search(string input)
     {
         return Store.Customers
-            .Where(c => c.Name.Contains(input) || c.Company.ToLower().Contains(input.ToLower()))
+            .Where(c => c.Name.Contains(input, StringComparison.InvariantCultureIgnoreCase) || c.Company.Contains(input, StringComparison.InvariantCultureIgnoreCase))
             .ToList();
     }
 }
