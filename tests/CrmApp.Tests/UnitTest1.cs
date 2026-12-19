@@ -328,18 +328,16 @@ public class NoteRepositoryTests
         Assert.Single(notesAfterDelete);
     }
     [Fact]
-    public void Known_Bug_Add_Can_Add_NonUnique_Id_To_Note()
+    public void Add_Only_Adds_Unique_Ids_After_Delete()
     {
-
         _sut.Add(new Note());
         _sut.Add(new Note());
 
         _sut.Delete(1);
         _sut.Add(new Note());
 
-        var notes = _sut.GetAll();
-
-        Assert.Equal(2, notes.Where(n => n.Id == 2).ToList().Count);
+        var ids = _sut.GetAll().Select(n => n.Id).ToList();
+        Assert.Equal(ids.Count, ids.Distinct().Count());
     }
 }
 [Collection("Console")] // Only temporary, as otherwise the global collection Store might get interfered with
