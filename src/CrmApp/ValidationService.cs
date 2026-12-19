@@ -1,9 +1,11 @@
+using System.Net.Mail;
+
 namespace CrmApp;
 
 public class ValidationService
 {
-    public bool IsEmailValid(string email)
+    public bool IsEmailValid(string input)
     {
-        return email.Contains("@");
+        return MailAddress.TryCreate(input, out MailAddress? email) && email.Host.Contains(".");
     }
 }
