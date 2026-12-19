@@ -23,7 +23,7 @@ public class CrmService : ICrmService
 
     public void DeleteCustomer(int id)
     {
+        _noteRepository.DeleteAllForCustomer(id);
         _customerRepository.Delete(id);
     }
-
 }

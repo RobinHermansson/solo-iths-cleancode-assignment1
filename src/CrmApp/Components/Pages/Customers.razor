@@ -142,7 +142,7 @@
 
     private void Remove(int id)
     {
-        customerRepo.Delete(id);
+        svc.DeleteCustomer(id);
         Load();
     }
 
