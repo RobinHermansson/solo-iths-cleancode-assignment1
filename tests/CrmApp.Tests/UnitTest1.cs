@@ -80,6 +80,7 @@ public class PricingTests
 public class CrmServiceTests
 {
     private readonly CustomerRepository _repo = new();
+    private readonly NoteRepository _noteRepository = new();
     private readonly CrmService _svc;
 
     public CrmServiceTests()
@@ -89,9 +90,25 @@ public class CrmServiceTests
             new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", DealValue = 1250.10 },
             new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20 },
         };
-        _svc = new(_repo);
+        Store.Notes = new List<Note>
+        {
+            new Note() {Id=1, CustomerId = 1},
+            new Note() {Id=2, CustomerId = 2}
+        };
+        _svc = new(_repo, _noteRepository);
     }
+    [Fact]
+    public void Deleting_Customer_Deletes_That_Customers_Notes_And_Leaves_The_Rest_Untouched()
+    {
+        _noteRepository.Add(new Note() { CustomerId = 1 });
+        _svc.DeleteCustomer(1);
+        var customer = _repo.GetById(1);
+        Assert.Null(customer);
+        var notes = _noteRepository.GetAll().Where(note => note.CustomerId == 1).ToList();
+        Assert.Empty(notes);
 
+        Assert.Single(_noteRepository.GetAll().Where(n => n.CustomerId == 2).ToList());
+    }
     [Fact]
     public void Archiving_a_premium_customer_is_not_supported()
     {
@@ -274,8 +291,6 @@ public class ModelsTests
 public class NoteRepositoryTests
 {
     private readonly NoteRepository _sut = new();
-    private readonly CustomerRepository _customerRepo = new(); 
-
     public NoteRepositoryTests()
     {
         // The following is just temporary until CustomerRepository is added.
@@ -285,17 +300,7 @@ public class NoteRepositoryTests
         };
         Store.Notes = new List<Note>();
     }
-    [Fact]
-    public void Known_Bug_Deleting_Customer_Leaves_Orphaned_Notes()
-    {
-        _sut.Add(new Note() { CustomerId = 1 });
-        _customerRepo.Delete(1);
-        var customer = _customerRepo.GetById(1);
-        Assert.Null(customer);
 
-        var notes = _sut.GetAll().Where(note => note.CustomerId == 1).ToList();
-        Assert.Single(notes);
-    }
     [Fact]
     public void Add_Adds_A_Single_Note()
     {
