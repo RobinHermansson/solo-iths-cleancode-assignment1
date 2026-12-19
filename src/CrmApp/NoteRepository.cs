@@ -6,7 +6,7 @@ public class NoteRepository: INoteRepository
 
     public void Add(Note n)
     {
-        n.Id = Store.Notes.Count + 1;
+        n.Id = Store.Notes.Select(note => note.Id).DefaultIfEmpty(0).Max() + 1;
         Store.Notes.Add(n);
     }
 
