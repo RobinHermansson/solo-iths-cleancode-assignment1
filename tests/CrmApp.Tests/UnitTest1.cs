@@ -222,10 +222,29 @@ public class ValidationServiceTests
         Assert.True(_sut.IsEmailValid("anna@example.test"));
     }
 
-    [Fact]
-    public void Known_Bug_Email_with_only_at_sign_is_accepted()
+    [Theory]
+    [InlineData("")]
+    [InlineData("@anna")]
+    [InlineData("anna@example")]
+    public void Malformed_email_is_invalid(string input)
     {
-        Assert.True(_sut.IsEmailValid("@"));
+        Assert.False(_sut.IsEmailValid(input));
+    }
+
+    [Theory]
+    [InlineData("a@e.e")]
+    [InlineData("a_e@e_a.swiss")]
+    [InlineData("Anna <anna@example.com>")] // is deliberately allowed.
+    [InlineData(" anna@example.com ")] // Is trimmed in the Frontend.
+    public void Wellformed_email_is_valid(string input)
+    {
+        Assert.True(_sut.IsEmailValid(input));
+    }
+
+    [Fact]
+    public void Email_with_only_at_sign_is_not_accepted()
+    {
+        Assert.False(_sut.IsEmailValid("@"));
     }
 
     [Fact]
