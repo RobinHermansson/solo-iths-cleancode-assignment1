@@ -183,7 +183,7 @@ public class DealStatisticsTests
         Assert.Equal(600, result);
     }
     [Fact]
-    public void Known_Bug_GetTotalValue_Includes_Archived_Customers_DealValue()
+    public void GetTotalValue_Excludes_Archived_Customers_DealValue()
     {
         List<Customer> customers = new() {
             new Customer() {DealValue = 1, Status="Arkiverad"} ,
@@ -191,7 +191,7 @@ public class DealStatisticsTests
             new Customer() {DealValue = 3, Status="Lead"}
         };
         var sum = _dealStatistics.GetTotalValue(customers);
-        Assert.Equal(6, sum); // Should be 3 if the rest are archived.
+        Assert.Equal(3, sum);
     }
     [Fact]
     public void GetDealSummary_Returns_Average_Deal_Values_Per_Customer_Status()
