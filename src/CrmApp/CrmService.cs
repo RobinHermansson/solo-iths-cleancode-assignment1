@@ -18,7 +18,11 @@ public class CrmService : ICrmService
     }
     public void Archive(int id)
     {
-        _customerRepository.GetById(id)?.Archive();
+        var customer = _customerRepository.GetById(id);
+        if (customer != null && customer.CanBeArchived)
+        {
+            customer.Archive();
+        }
     }
 
     public void DeleteCustomer(int id)
