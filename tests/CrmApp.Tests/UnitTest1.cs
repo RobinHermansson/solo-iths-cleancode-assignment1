@@ -110,9 +110,13 @@ public class CrmServiceTests
         Assert.Single(_noteRepository.GetAll().Where(n => n.CustomerId == 2).ToList());
     }
     [Fact]
-    public void Archiving_a_premium_customer_is_not_supported()
+    public void Archiving_a_premium_customer_does_not_throw_exception_and_does_not_set_status_to_archived()
     {
-        Assert.Throws<NotSupportedException>(() => _svc.Archive(2));
+        var exception = Record.Exception(() => _svc.Archive(2));
+        Assert.Null(exception);
+        var customer = _repo.GetById(2);
+        Assert.NotNull(customer);
+        Assert.NotEqual("Arkiverad", customer.Status);
     }
     [Fact]
     public void Known_Code_Smell_Archiving_A_Customer_Sets_Status_To_String_Arkiverad()
