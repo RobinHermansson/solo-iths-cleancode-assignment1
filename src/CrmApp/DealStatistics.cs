@@ -6,7 +6,7 @@ public class DealStatistics
 {
     public decimal GetTotalValue(IEnumerable<Customer> customers)
     {
-        return customers.Sum(c => c.DealValue);
+        return customers.Where(c => c.Status != "Arkiverad").Sum(c => c.DealValue);
     }
     private decimal GetAverage(IEnumerable<Customer> customers)
     {
