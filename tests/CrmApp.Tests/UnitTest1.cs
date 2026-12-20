@@ -55,7 +55,9 @@ public class PricingTests
     [Theory]
     [InlineData("premium")]
     [InlineData("vip")]
-    public void Known_Bug_VIP_And_Premium_In_Lowercase_Receive_Fallback_Pricing(string input)
+    // This issue is currently acceptable as there is a guard in place where the Customer Type can only be selected through the frontend dropdown that always provides the correct Customer Type.
+    // When the dropdown in Customers.razor is no longer used or when a database is in place this test needs to be looked at to confirm no other ways of adding customer types is possible.
+    public void CalculatePrice_Is_Case_Sensitive_Causing_Fallback_To_Standard_Pricing(string input)
     {
         var customer = new Customer() { Type = input };
         var result = _pricecalc.CalculatePrice(customer, 100);
