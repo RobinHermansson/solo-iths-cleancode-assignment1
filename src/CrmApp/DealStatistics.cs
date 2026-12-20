@@ -10,7 +10,7 @@ public class DealStatistics
     }
     private decimal GetAverage(IEnumerable<Customer> customers)
     {
-        return GetTotalValue(customers) / customers.Count();
+        return customers.Sum(c => c.DealValue) / customers.Count();
     }
 
     private string FormatPriceToSwedishCultureString(decimal input)
