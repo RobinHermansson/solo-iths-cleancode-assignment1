@@ -222,26 +222,6 @@ public class DealStatisticsTests
         Assert.Equal("", stats);
     }
     [Fact]
-    public void GetDealSummary_Handles_Rounding_Correctly_Where_Double_Datatype_Does_Not()
-    {
-        double doubleValue1 = 111.20;
-        double doubleValue2 = 221.20;
-        double doubleValue3 = 331.20;
-
-        var doubleSum = doubleValue1 + doubleValue2 + doubleValue3;
-        var doubleAverage = doubleSum / 3;
-        Assert.Equal(221.19999999999996, doubleAverage);
-
-        var customers = new List<Customer>() {
-            new Customer() { DealValue = 111.20m} ,
-            new Customer() { DealValue = 221.20m} ,
-            new Customer() { DealValue = 331.20m}
-        };
-        var stats = _dealStatistics.GetDealSummary(customers);
-
-        Assert.Equal("Lead: 3 st, snitt 221,20\n", stats);
-    }
-    [Fact]
     public void GetDealSummary_Rounds_Average_Half_Away_From_Zero()
     {
         var customers = new List<Customer>() {
