@@ -10,7 +10,7 @@ public class Pricing
         _defaultRule = defaultRule;
         _rules = rules;
     }
-    public double CalculatePrice(Customer customer, double price)
+    public decimal CalculatePrice(Customer customer, decimal price)
     {
         var foundRule = _rules.FirstOrDefault(r => r.AppliesTo(customer));
         if (foundRule != null) {

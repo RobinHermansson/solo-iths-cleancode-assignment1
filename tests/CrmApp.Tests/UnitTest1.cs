@@ -24,7 +24,7 @@ public class PricingTests
 
         var result = _pricecalc.CalculatePrice(customer, 100);
 
-        Assert.Equal(112.5, result);
+        Assert.Equal(112.5m, result);
     }
     [Fact]
     public void Plus_customer_gets_20_percent_off_before_vat()
@@ -46,12 +46,11 @@ public class PricingTests
         Assert.Equal(105, result);
     }
     [Fact]
-    // Can't find why specifically 980.20 causes this, as other numbers I've tried seems to round well. At any rate, prices/money should be of type Decimal.
-    public void Known_Bug_Calculating_PremiumCustomer_Price_Produces_Rounding_Error_With_Decimals()
+    public void Calculating_PremiumCustomer_Price_With_Awkward_Numbers_Is_Exact()
     {
         var customer = new Customer { Type = "Premium" };
-        var result = _pricecalc.CalculatePrice(customer, 980.20);
-        Assert.Equal(1102.7250000000001, result);
+        var result = _pricecalc.CalculatePrice(customer, 980.20m);
+        Assert.Equal(1102.725m, result);
     }
     [Theory]
     [InlineData("premium")]
@@ -87,8 +86,8 @@ public class CrmServiceTests
     {
         Store.Customers = new List<Customer>
         {
-            new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", DealValue = 1250.10 },
-            new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20 },
+            new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", DealValue = 1250.10m },
+            new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20m },
         };
         Store.Notes = new List<Note>
         {
@@ -196,22 +195,22 @@ public class DealStatisticsTests
     public void GetDealSummary_Returns_Average_Deal_Values_Per_Customer_Status()
     {
         var customers = new List<Customer>();
-        customers.Add(new Customer { Status = "Lead", DealValue = 1250.10 });
-        customers.Add(new Customer { Status = "Lead", DealValue = 980.20 });
-        customers.Add(new Customer { Status = "Active", DealValue = 1250.10 });
-        customers.Add(new Customer { Status = "Lost", DealValue = 1150.20 });
+        customers.Add(new Customer { Status = "Lead", DealValue = 1250.10m });
+        customers.Add(new Customer { Status = "Lead", DealValue = 980.20m });
+        customers.Add(new Customer { Status = "Active", DealValue = 1250.10m });
+        customers.Add(new Customer { Status = "Lost", DealValue = 1150.20m });
         var stats = _dealStatistics.GetDealSummary(customers);
-        Assert.Equal($"Active: 1 st, snitt {1250.10}\nLead: 2 st, snitt {1115.15}\nLost: 1 st, snitt {1150.20}\n", stats);
+        Assert.Equal("Active: 1 st, snitt 1250,10\nLead: 2 st, snitt 1115,15\nLost: 1 st, snitt 1150,20\n", stats);
     }
     [Fact]
     public void GetDealSummary_Excludes_Archived_Customers_In_Calculations()
     {
         var customers = new List<Customer>() {
             new Customer() { Status = "Arkiverad", DealValue=99},
-            new Customer() {Status = "Lead", DealValue=980.20 }
+            new Customer() {Status = "Lead", DealValue=980.20m }
         };
         var stats = _dealStatistics.GetDealSummary(customers);
-        Assert.Equal($"Lead: 1 st, snitt {980.20}\n", stats);
+        Assert.Equal("Lead: 1 st, snitt 980,20\n", stats);
     }
     [Fact]
     public void GetDealSummary_Can_Handle_Zero_Customers_And_Returns_Empty_String()
@@ -221,16 +220,34 @@ public class DealStatisticsTests
         Assert.Equal("", stats);
     }
     [Fact]
-    public void Known_Bug_GetDealSummary_And_Other_Uses_Of_Double_Causes_Rounding_Error()
+    public void GetDealSummary_Handles_Rounding_Correctly_Where_Double_Datatype_Does_Not()
     {
+        double doubleValue1 = 111.20;
+        double doubleValue2 = 221.20;
+        double doubleValue3 = 331.20;
+
+        var doubleSum = doubleValue1 + doubleValue2 + doubleValue3;
+        var doubleAverage = doubleSum / 3;
+        Assert.Equal(221.19999999999996, doubleAverage);
+
         var customers = new List<Customer>() {
-            new Customer() { DealValue = 111.20} ,
-            new Customer() { DealValue = 221.20} ,
-            new Customer() { DealValue = 331.20}
+            new Customer() { DealValue = 111.20m} ,
+            new Customer() { DealValue = 221.20m} ,
+            new Customer() { DealValue = 331.20m}
         };
         var stats = _dealStatistics.GetDealSummary(customers);
 
-        Assert.Equal($"Lead: 3 st, snitt {221.19999999999996}\n", stats);
+        Assert.Equal("Lead: 3 st, snitt 221,20\n", stats);
+    }
+    [Fact]
+    public void GetDealSummary_Rounds_Average_Half_Away_From_Zero()
+    {
+        var customers = new List<Customer>() {
+            new Customer() { DealValue = 0.12m} ,
+            new Customer() { DealValue = 0.13m} ,
+        };
+        var stats = _dealStatistics.GetDealSummary(customers);
+        Assert.Equal("Lead: 2 st, snitt 0,13\n", stats);
     }
 }
 
@@ -300,7 +317,7 @@ public class NoteRepositoryTests
         // The following is just temporary until CustomerRepository is added.
         Store.Customers = new List<Customer>
         {
-            new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", DealValue = 1250.10 },
+            new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", DealValue = 1250.10m },
         };
         Store.Notes = new List<Note>();
     }
@@ -357,8 +374,8 @@ public class CustomerRepositoryTests
     {
         Store.Customers = new List<Customer>
         {
-            new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", DealValue = 1250.10 },
-            new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20 },
+            new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", DealValue = 1250.10m },
+            new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20m },
         };
     }
 

@@ -8,7 +8,7 @@ public class Customer
     public string Company { get; set; } = "";
     public string Type { get; set; } = "Standard";
     public string Status { get; set; } = "Lead";
-    public double DealValue { get; set; }
+    public decimal DealValue { get; set; }
     /// <summary>
     ///  Check this before attempting to Archive.
     /// </summary>

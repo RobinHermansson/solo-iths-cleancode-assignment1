@@ -1,16 +1,22 @@
+using System.Globalization;
+
 namespace CrmApp;
 
 public class DealStatistics
 {
-    public double GetTotalValue(IEnumerable<Customer> customers)
+    public decimal GetTotalValue(IEnumerable<Customer> customers)
     {
         return customers.Sum(c => c.DealValue);
     }
-    private double GetAverage(IEnumerable<Customer> customers)
+    private decimal GetAverage(IEnumerable<Customer> customers)
     {
         return GetTotalValue(customers) / customers.Count();
     }
 
+    private string FormatPriceToSwedishCultureString(decimal input)
+    {
+        return Math.Round(input, 2, MidpointRounding.AwayFromZero).ToString("F2", CultureInfo.GetCultureInfo("sv-SE"));
+    }
     public string GetDealSummary(IEnumerable<Customer> customers)
     {
 
@@ -18,9 +24,9 @@ public class DealStatistics
         IEnumerable<Customer> leadCustomers = customers.Where(c => c.Status == "Lead");
         IEnumerable<Customer> lostCustomers = customers.Where(c => c.Status == "Lost");
         string summary = "";
-        if (activeCustomers.Count() > 0) summary += $"Active: {activeCustomers.Count()} st, snitt {GetAverage(activeCustomers)}\n";
-        if (leadCustomers.Count() > 0) summary += $"Lead: {leadCustomers.Count()} st, snitt {GetAverage(leadCustomers)}\n";
-        if (lostCustomers.Count() > 0) summary += $"Lost: {lostCustomers.Count()} st, snitt {GetAverage(lostCustomers)}\n";
+        if (activeCustomers.Count() > 0) summary += $"Active: {activeCustomers.Count()} st, snitt {FormatPriceToSwedishCultureString(GetAverage(activeCustomers))}\n";
+        if (leadCustomers.Count() > 0) summary += $"Lead: {leadCustomers.Count()} st, snitt {FormatPriceToSwedishCultureString(GetAverage(leadCustomers))}\n";
+        if (lostCustomers.Count() > 0) summary += $"Lost: {lostCustomers.Count()} st, snitt {FormatPriceToSwedishCultureString(GetAverage(lostCustomers))}\n";
         Console.WriteLine(summary);
         return summary;
     }
